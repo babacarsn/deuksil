@@ -51,7 +51,7 @@ egal "L'autre client (alerte villa) n'est pas prévenu" $CLI2 "select count(*) f
 $P -c "update public.properties set listing_status='pause' where id='$P1'; update public.properties set listing_status='publiee' where id='$P1';"
 egal "Republication : pas de deuxième notification" $CLI "select count(*) from public.notifications where key like 'alerte:%';" "1"
 $P -c "insert into public.properties(id, owner_id, title, type, transaction, price, region, city, listing_status) values ('$P2','$A','Chambre trop chère','chambre','location',350000,'Dakar','Dakar','publiee');"
-egal "Prix au-dessus du maximum : pas de notification" $CLI "select count(*) from public.notifications where link = '#/property/$P2';" "0"
+egal "Prix au-dessus du maximum : pas d'avis d'alerte" $CLI "select count(*) from public.notifications where link = '#/property/$P2' and key like 'alerte:%';" "0"
 
 echo "--- 3. Bien loué ---"
 $P -c "insert into public.properties(id, owner_id, title, type, transaction, price, region, city, listing_status, status) values ('$P3','$A','F3 en discussion','appartement','location',360000,'Dakar','Dakar','publiee','discussion');"

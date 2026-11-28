@@ -5,7 +5,7 @@
 -- refuse (à raison) d'écrire dans les notifications d'un autre : l'administrateur,
 -- l'agence ou l'agent n'étaient jamais prévenus. La base prévient elle-même :
 -- * annonce publiée (ou validée) : l'annonceur, l'agent qui l'a saisie, les
---   administrateurs ;
+--   administrateurs, et tous les clients (« Nouvelle annonce : … ») ;
 -- * annonce d'un agent envoyée en validation : l'agence.
 -- Chaque notification fait sonner le tableau de bord de la personne (carillon du
 -- site), tout de suite grâce au temps réel (Realtime) sur les notifications.
@@ -34,6 +34,23 @@ begin
            '#/admin/listings', left('pub-admin:' || new.id, 120)
       from public.profiles p
      where p.role = 'admin' and p.status = 'actif' and p.id is distinct from new.owner_id
+    on conflict (user_id, key) where key is not null do nothing;
+
+    -- Tous les clients : « Nouvelle annonce » (ceux dont une alerte correspond reçoivent
+    -- déjà le message de leur alerte, plus précis : pas de doublon).
+    insert into public.notifications (user_id, text, link, key)
+    select p.id,
+           left(format('Nouvelle annonce : « %s »%s%s.', v_titre,
+                coalesce(' à ' || nullif(new.city, ''), ''),
+                case when new.price > 0 then ' — ' || replace(to_char(new.price, 'FM999G999G999G999'), ',', ' ') || ' FCFA'
+                     || case when new.transaction = 'location' then ' / mois' else '' end else '' end), 1000),
+           '#/property/' || new.id, left('pub-client:' || new.id, 120)
+      from public.profiles p
+     where p.role = 'client' and p.status = 'actif'
+       and p.id is distinct from new.owner_id and p.id is distinct from new.agent_id
+       and coalesce(p.parent_id, p.id) is distinct from new.owner_id
+       and not exists (select 1 from public.saved_searches s
+                        where s.user_id = p.id and app.alerte_correspond(s.criteria, new))
     on conflict (user_id, key) where key is not null do nothing;
 
   elsif new.listing_status = 'avalider' and (tg_op = 'INSERT' or old.listing_status is distinct from 'avalider')
