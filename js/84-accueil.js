@@ -41,6 +41,14 @@ function hxCats() {
 /* Les biens en vedette : les trois premiers de natures différentes quand c'est
    possible (maison, appartement, terrain), puis les plus consultés. */
 function biensEnVedette(pubs, n = 9) {
+  /* Biens mis en vedette par l'administrateur : eux d'abord (le plus récemment choisi en tête). */
+  const choisis = pubs.filter(p => p.vedette).sort((a, b) => String(b.vedetteLe || '').localeCompare(String(a.vedetteLe || '')));
+  if (choisis.length >= 3) return choisis;
+  const auto = biensEnVedetteAuto(pubs.filter(p => !p.vedette), n);
+  if (choisis.length) return [...choisis, ...auto].slice(0, Math.max(3, choisis.length));   /* moins de 3 choisis : complétés jusqu'à 3 */
+  return auto;
+}
+function biensEnVedetteAuto(pubs, n) {
   /* Tour à tour une maison, un appartement, un terrain, un local… : la bande
      qui défile ne montre jamais trois terrains d'affilée. */
   const tri = [...pubs].sort((a, b) => (b.views || 0) - (a.views || 0));
@@ -56,6 +64,7 @@ function hxCarte(p, favIds) {
   return `<article class="hx-card">
     <div class="hx-ph">${p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="" loading="lazy">` : sceneSvg(p)}
       <button class="hx-fav${fav ? ' on' : ''}" data-action="toggle-fav" data-id="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('heart', 20, fav)}</button>
+      ${p.vedette ? `<span class="hx-vedette">${icon('star', 13, true)} En vedette</span>` : ''}
       <span class="hx-chip">${esc(TYPE_FR[p.type] || 'Bien')}</span></div>
     <div class="hx-cb">
       <h3>${esc(p.title)}</h3>
@@ -104,6 +113,20 @@ document.addEventListener('click', e => {
 });
 new MutationObserver(() => document.querySelectorAll('.hx-car:not([data-car])').forEach(carDemarrer))
   .observe(document.body, {childList: true, subtree: true});
+/* Tous les biens en ligne, dès l'accueil (les plus récents d'abord), 12 par 12. */
+let hxTousNb = 12;
+function hxTous(pubs, favIds) {
+  const l = [...pubs].sort((a, b) => String(b.publishedAt || b.createdAt || '').localeCompare(String(a.publishedAt || a.createdAt || '')));
+  if (!l.length) return '';
+  const vus = l.slice(0, hxTousNb);
+  return `<section class="hx-sec" id="tous-les-biens"><div class="hx-head"><h2>Tous les biens <span class="hx-nb">${l.length}</span></h2><span class="hx-head-r"><a href="#/search">Rechercher avec des filtres ${icon('arrowRight', 18)}</a></span></div>
+    <div class="hx-tous">${vus.map(p => hxCarte(p, favIds)).join('')}</div>
+    ${l.length > vus.length ? `<div class="hx-plus"><button type="button" class="btn ghost" data-action="hx-plus">Voir plus de biens (${l.length - vus.length})</button></div>` : ''}</section>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-action="hx-plus"]')) return;
+  e.preventDefault(); const y = scrollY; hxTousNb += 12; render(); requestAnimationFrame(() => scrollTo(0, y));
+});
 function hxUne(pubs) {
   const n = pubs.filter(p => ['bureau', 'local commercial'].includes(p.type)).length;
   return `<section class="hx-une">
@@ -276,7 +299,7 @@ document.addEventListener('click', e => {
     else if (pied > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${hxFaq()}</section>` + suite.slice(pied);
     suite = suite.replace(/<footer class="site">[\s\S]*?<\/footer>/, piedDePage());
     const tete = html.slice(0, html.indexOf('<section class="hero2"'));
-    return tete + hxHero(u, false) + `<section class="wrap hx-main">${hxCats()}${hxVedette(pubs, favIds)}${hxUne(pubs)}${u ? activityHtml(u) : ''}</section>` + suite;
+    return tete + hxHero(u, false) + `<section class="wrap hx-main">${hxCats()}${hxVedette(pubs, favIds)}${hxTous(pubs, favIds)}${hxUne(pubs)}${u ? activityHtml(u) : ''}</section>` + suite;
   };
 })();
 
@@ -296,7 +319,7 @@ document.addEventListener('click', e => {
       ['#/client/visits', 'ok', 'calendar', 'Visites à venir', String(aVenir.length), `${pluriel(visits.length, 'demande')} au total`],
       ['#/client/messages', 'info', 'message', 'Messages non lus', String(nonLus), nonLus ? 'Des réponses vous attendent' : 'Vous êtes à jour'],
       ['#/client/alerts', 'gold', 'bell', 'Mes alertes', String(alerts.length), alerts.length ? 'Recherches surveillées' : 'Soyez prévenu des nouveautés']])}</section>`;
-    return shellApp(u, hxHero(u, true) + `<div class="hx-main hx-main-app">${hxCats()}${espace}${hxVedette(pubs, favIds)}${hxUne(pubs)}${activityHtml(u)}</div>`);
+    return shellApp(u, hxHero(u, true) + `<div class="hx-main hx-main-app">${hxCats()}${espace}${hxVedette(pubs, favIds)}${hxTous(pubs, favIds)}${hxUne(pubs)}${activityHtml(u)}</div>`);
   };
 })();
 /* Styles : css/02-refonte.css, § « Accueil d'après la maquette ». */

@@ -112,7 +112,7 @@ function saveProperty(form, id, intent) {
       const p = DB.addItem(DB.K.properties, {...payload, ownerId: u.id, status: 'disponible', views: 0, contacts: 0,
         listingStatus: intent === 'publish' ? 'publiee' : 'brouillon'});
       if (!DB.lastWriteOk) return;
-      if (intent === 'publish') notify('user_admin', `Nouvelle annonce en ligne : ${p.title}`, '#/admin/listings');
+      /* Notifications de publication : envoyées par la base (app.notifier_publication). */
       logActivity(`${displayName(u)} a ${intent === 'publish' ? 'soumis' : 'enregistré'} l'annonce « ${p.title} »`);
       toast(intent === 'publish' ? 'Annonce publiée.' : 'Brouillon enregistré.');
     }
@@ -227,7 +227,7 @@ document.addEventListener('click', e => {
       const ids = [...bulkSelected];
       ids.forEach(pid => {
         const p = DB.updateItem(DB.K.properties, pid, {listingStatus: 'publiee'});
-        if (p) { notify(p.ownerId, `Votre annonce « ${p.title} » a été validée et publiée.`, `#/property/${p.id}`); logActivity(`Annonce validée : ${p.title}`); }
+        if (p) logActivity(`Annonce validée : ${p.title}`);   /* Notifications de publication : envoyées par la base (app.notifier_publication). */
       });
       bulkSelected = [];
       toast(`${ids.length} annonce${ids.length > 1 ? 's' : ''} validée${ids.length > 1 ? 's' : ''}.`); render(); break;
@@ -270,7 +270,7 @@ document.addEventListener('click', e => {
       stop();
       if (!ownsProperty(id, u) || cniManquantePourPublier(u)) break;
       DB.updateItem(DB.K.properties, id, {listingStatus: 'publiee'});
-      notify('user_admin', `Nouvelle annonce en ligne : ${DB.findItem(DB.K.properties, id).title}`, '#/admin/listings');
+      /* Notifications de publication : envoyées par la base (app.notifier_publication). */
       toast('Annonce publiée : elle est visible dans la recherche.'); render(); break;
     }
     case 'pause': stop(); if (!ownsProperty(id, u)) break; DB.updateItem(DB.K.properties, id, {listingStatus: 'pause'}); toast('Annonce mise en pause.'); render(); break;
@@ -299,7 +299,7 @@ document.addEventListener('click', e => {
     }
     case 'validate': {
       stop(); const p = DB.updateItem(DB.K.properties, id, {listingStatus: 'publiee'});
-      notify(p.ownerId, `Votre annonce « ${p.title} » a été validée et publiée.`, `#/property/${p.id}`);
+      /* Notifications de publication : envoyées par la base (app.notifier_publication). */
       /* Les clients dont une alerte correspond sont prévenus par la base à la publication (app.prevenir_alertes). */
       logActivity(`Annonce validée : ${p.title}`); toast('Annonce publiée.'); render(); break;
     }

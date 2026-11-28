@@ -59,3 +59,15 @@
 /* Mes alertes : les boutons d'une alerte passent à la ligne sur téléphone (« Supprimer » était coupé) */
 .row:has(> [data-alerte-modifier]){flex-wrap:wrap;gap:8px}
 @media (max-width:480px){.row:has(> [data-alerte-modifier]) > .btn{flex:1 1 auto;justify-content:center}}
+
+/* Accueil : biens en vedette (choix de l'admin) et liste de tous les biens (28/11) */
+.hx-vedette{position:absolute;left:14px;top:14px;display:inline-flex;align-items:center;gap:5px;background:#F2B84B;color:#0C2745;font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:999px;box-shadow:0 6px 14px -6px rgba(12,39,69,.5)}
+.hx-nb{display:inline-block;margin-left:8px;font-size:.8rem;font-weight:700;color:var(--muted,#5b6b7f);background:var(--soft,#eef3f9);border-radius:999px;padding:3px 10px;vertical-align:middle}
+.hx-tous{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:980px){.hx-tous{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media (max-width:560px){.hx-tous{grid-template-columns:minmax(0,1fr)}}
+.hx-plus{display:flex;justify-content:center;margin-top:18px}
+/* Administration : mise en vedette */
+.adm-filtre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.adm-filtre select{max-width:280px}
+.btn.ghost.btn-vedette.on,.btn-vedette.on{background:#F2B84B;border-color:#F2B84B;color:#0C2745}

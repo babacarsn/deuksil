@@ -60,13 +60,40 @@ route(/^\/admin\/users$/, () => {
 });
 
 let bulkSelected = [];
+/* Filtre de la modération (liste déroulante) : toutes, en vedette, ou un état. */
+let admFiltre = 'toutes';
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-adm-filtre]'); if (!s) return;
+  admFiltre = s.value; render();
+});
+/* Mettre en vedette / retirer de la vedette (administrateur seulement ; la base le vérifie). */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-action="vedette"]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const u = Auth.current(); if (!u || u.role !== 'admin') return;
+  const p = DB.findItem(DB.K.properties, b.dataset.id); if (!p) return;
+  const oui = !p.vedette;
+  DB.updateItem(DB.K.properties, p.id, {vedette: oui, vedetteLe: oui ? new Date().toISOString() : null});
+  toast(oui ? `« ${p.title} » est en vedette sur l'accueil.` : `« ${p.title} » n'est plus en vedette.`);
+  render();
+}, true);
 route(/^\/admin\/listings$/, () => {
   const u = Auth.guard('admin'); if (!u) return false;
   const props = DB.getData(DB.K.properties);
-  const groups = [['attente', 'Reçues avant la publication immédiate'], ['publiee', 'Publiées'], ['refusee', 'Refusées'], ['pause', 'En pause'], ['brouillon', 'Brouillons'], ['archivee', 'Archivées']];
-  return shellApp(u, page('Modération des annonces', 'Les annonces sont en ligne dès leur publication. Retirez ici celles qui posent problème.') +
+  const tous = [['attente', 'Reçues avant la publication immédiate'], ['publiee', 'Publiées'], ['refusee', 'Refusées'], ['pause', 'En pause'], ['brouillon', 'Brouillons'], ['archivee', 'Archivées']];
+  const nbVedette = props.filter(p => p.vedette && p.listingStatus === 'publiee').length;
+  const groups = admFiltre === 'vedette' ? [['vedette', 'En vedette sur l\'accueil']] : admFiltre === 'toutes' ? tous : tous.filter(([k]) => k === admFiltre);
+  const filtre = `<div class="adm-filtre"><label for="adm-filtre" class="small" style="font-weight:600">Afficher</label>
+    <select class="input" id="adm-filtre" data-adm-filtre>
+      <option value="toutes"${admFiltre === 'toutes' ? ' selected' : ''}>Toutes les annonces (${props.length})</option>
+      <option value="vedette"${admFiltre === 'vedette' ? ' selected' : ''}>En vedette (${nbVedette})</option>
+      ${tous.map(([k, l]) => { const n = props.filter(p => p.listingStatus === k).length; return n ? `<option value="${k}"${admFiltre === k ? ' selected' : ''}>${esc(l)} (${n})</option>` : ''; }).join('')}
+    </select>
+    <span class="small muted">${icon('star', 14, true)} Les biens en vedette passent en premier sur l'accueil du site.</span></div>`;
+  return shellApp(u, page('Modération des annonces', 'Les annonces sont en ligne dès leur publication. Retirez ici celles qui posent problème, et choisissez celles à mettre en vedette.') + filtre +
     groups.map(([k, label]) => {
-      const list = props.filter(p => p.listingStatus === k);
+      const list = k === 'vedette' ? props.filter(p => p.vedette && p.listingStatus === 'publiee') : props.filter(p => p.listingStatus === k);
+      if (!list.length && k === 'vedette') return '<p class="muted" style="margin-top:18px">Aucun bien en vedette : l\'accueil montre les plus consultés. Choisissez-en dans « Publiées » avec le bouton « Mettre en vedette ».</p>';
       if (!list.length) return '';
       const bulk = k === 'attente';
       const selHere = bulk ? bulkSelected.filter(id => list.some(p => p.id === id)) : [];
@@ -83,8 +110,9 @@ route(/^\/admin\/listings$/, () => {
           return `<tr>${bulk ? `<td><input type="checkbox" data-action="bulk-toggle" data-id="${p.id}" ${bulkSelected.includes(p.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(p.title)}"></td>` : ''}
             <td><b class="small">${esc(p.title)}</b><div class="small muted">${esc(p.type)} · ${TRANSACTION_LABEL[p.transaction]}</div></td>
             <td class="small">${esc(displayName(o))}</td><td>${money(p.price)}</td><td class="small">${esc(p.quartier)}, ${esc(p.city)}</td>
-            <td><div class="row" style="gap:6px"><a class="btn ghost sm" href="#/property/${p.id}">Voir</a>
-              ${k !== 'publiee' ? `<button class="btn sm" data-action="validate" data-id="${p.id}">${icon('check', 15)} Valider</button>` : ''}
+            <td><div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn ghost sm" href="#/property/${p.id}">Voir</a>
+              ${p.listingStatus === 'publiee' ? `<button type="button" class="btn ghost sm btn-vedette${p.vedette ? ' on' : ''}" data-action="vedette" data-id="${p.id}" aria-pressed="${!!p.vedette}">${icon('star', 15, !!p.vedette)} ${p.vedette ? 'En vedette' : 'Mettre en vedette'}</button>` : ''}
+              ${k !== 'publiee' && k !== 'vedette' ? `<button class="btn sm" data-action="validate" data-id="${p.id}">${icon('check', 15)} Valider</button>` : ''}
               ${k !== 'refusee' ? `<button class="btn ghost sm" data-action="reject" data-id="${p.id}">${icon('close', 15)} Refuser</button>` : ''}</div></td></tr>`; }).join('')}
         </tbody></table></div>`;
     }).join(''));

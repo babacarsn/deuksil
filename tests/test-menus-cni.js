@@ -156,7 +156,7 @@ function cliquerPublier(x, id) { let stop = false; const ev = {target: {closest:
   { const x = monde({role: 'owner'}); const stop = cliquerPublier(x, 'p1'); await x.flush();
     ok(stop && x.DB.biens.p1.listingStatus === 'brouillon' && x.modale() === 'Renseignez votre CNI pour publier', 'Carte, sans CNI : formulaire, rien n\'est envoyé'); }
   { const x = monde({role: 'owner', cni: '1234567890123'}, {serveurCni: '1234567890123'}); cliquerPublier(x, 'p1'); await x.flush();
-    ok(x.DB.biens.p1.listingStatus === 'publiee' && x.journal.includes('toast:Annonce publiée : elle est visible dans la recherche.') && x.journal.includes('notify:user_admin'), 'Carte, avec CNI acceptée : publiée, puis succès annoncé'); }
+    ok(x.DB.biens.p1.listingStatus === 'publiee' && x.journal.includes('toast:Annonce publiée : elle est visible dans la recherche.') && !x.journal.includes('notify:user_admin'), 'Carte, avec CNI acceptée : publiée, puis succès annoncé (l\'admin est prévenu par la base)'); }
   { const x = monde({role: 'owner', cni: '1234567890123'}, {serveurCni: null}); cliquerPublier(x, 'p1'); await x.flush();
     const j = x.journal.join(' | ');
     ok(x.DB.biens.p1.listingStatus === 'brouillon' && !/Annonce publiée/.test(j) && x.DB.relu === 1 && /n'était pas enregistrée sur le serveur/.test(j), 'Carte, CNI affichée mais absente du serveur : aucun faux succès, resynchronisation', j); }

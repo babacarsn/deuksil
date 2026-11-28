@@ -132,7 +132,7 @@ async function publierCarte(id) {
   const p = DB.findItem(DB.K.properties, id);
   const refus = (DB.erreurs || []).slice(n).some(x => /^properties/.test(x.contexte || ''));
   if (p && p.listingStatus === 'publiee' && !refus) {
-    try { notify('user_admin', `Nouvelle annonce en ligne : ${p.title}`, '#/admin/listings'); } catch (x) {}
+    /* Notifications de publication : envoyées par la base (app.notifier_publication). */
     toast('Annonce publiée : elle est visible dans la recherche.');
   }
   render();

@@ -1,5 +1,12 @@
 # DEUKSIL — Historique des modifications
 
+## 28 novembre 2026 (5) — Tous les biens dès l'accueil, biens en vedette choisis par l'admin
+
+- Accueil : nouvelle section « Tous les biens » (les plus récents d'abord, 12 par 12 avec « Voir plus »), sous « Biens immobiliers en vedette ».
+- Administration → Modération des annonces : liste déroulante « Afficher » (toutes, en vedette, publiées, refusées…) et bouton « Mettre en vedette » / « En vedette » sur chaque annonce publiée. Les biens choisis passent en premier sur l'accueil, avec une pastille « En vedette » (complétés par les plus consultés s'il y en a moins de 3).
+- Base : colonnes `vedette` et `vedette_le` ; seul un administrateur peut les changer (migration `20261128000300_biens_en_vedette.sql`, tests 5/5).
+- Les avis « nouvelle annonce » à l'administrateur et « annonce validée » à l'annonceur ne sont plus envoyés par le navigateur : la base s'en charge (pas de doublon).
+
 ## 28 novembre 2026 (4) — Une annonce publiée fait sonner les tableaux de bord
 
 - La base prévient elle-même à la publication (migration `20261128000200_notifier_publication.sql`, tests 12/12) : l'annonceur, l'agent qui l'a saisie, les administrateurs et **tous les clients** (« Nouvelle annonce : « … » à Dakar — prix » ; un client dont une alerte correspond reçoit le message de son alerte, sans doublon) ; une annonce d'agent envoyée en validation prévient l'agence. Avant, le navigateur de l'annonceur tentait d'écrire dans les notifications des autres, ce que la base refuse : personne n'était prévenu.
