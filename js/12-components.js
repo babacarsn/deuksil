@@ -67,7 +67,7 @@ function sidebarBadge(u, href) {
 }
 function shellApp(u, content) {
   const path = location.hash.replace('#', '');
-  const unread = DB.filterItems(DB.K.notifications, n => n.userId === u.id && !n.read).length;
+  const unread = DB.filterItems(DB.K.notifications, n => notifPourMoi(n, u) && !n.read).length;
   checkNotifySound(u);
   const title = ownerLabel(u);
   const roleLabel = (u.member ? {manager:'Gestionnaire', agent:'Agent'}[u.member.role] : {client:'Client', owner:'Propriétaire', agency:'Agence', admin:'Administration', tenant:'Client', investor:'Investisseur', promoter:'Promoteur'}[u.role]);

@@ -110,3 +110,49 @@ if (typeof startRegistration === 'function') {
     return r;
   };
 })();
+
+/* ==========================================================================
+   Notifications en temps réel : une nouvelle notification (annonce publiée,
+   à valider, alerte, visite…) arrive tout de suite et fait sonner le tableau
+   de bord, sans attendre le rafraîchissement d'une minute.
+   ========================================================================== */
+(() => {
+  /* Les navigateurs ne jouent un son qu'après un premier geste sur la page : on
+     prépare le carillon au premier clic ou à la première touche. */
+  const debloquer = () => {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+    removeEventListener('pointerdown', debloquer, true); removeEventListener('keydown', debloquer, true);
+  };
+  addEventListener('pointerdown', debloquer, true); addEventListener('keydown', debloquer, true);
+
+  let canal = null, abonne = null, attente = null;
+  const actualiser = async () => {
+    const u = Auth.current(); if (!u) return;
+    await DB.relire(DB.K.notifications);
+    checkNotifySound(u);   // sonne si le nombre de non-lues a augmenté
+    /* La cloche et sa pastille se mettent à jour ; la page n'est redessinée que si
+       personne n'est en train de saisir ou de lire une fenêtre. */
+    const a = document.activeElement;
+    if (document.querySelector('.modal') || (a && a.matches && a.matches('input, textarea, select'))) return;
+    const y = scrollY; render(); requestAnimationFrame(() => scrollTo(0, y));
+  };
+  const suivre = () => {
+    if (!SB || typeof SB.channel !== 'function' || !DB.session) return;
+    const u = Auth.current(); const id = u && (u.member || u).id;
+    if (!id || id === abonne) return;
+    try { if (canal) SB.removeChannel(canal); } catch (e) {}
+    abonne = id;
+    canal = SB.channel('notifications-' + id)
+      .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + id},
+          () => { clearTimeout(attente); attente = setTimeout(actualiser, 300); })
+      .subscribe();
+  };
+  const arreter = () => { try { if (canal) SB.removeChannel(canal); } catch (e) {} canal = null; abonne = null; };
+  const t0 = Date.now();
+  (function attendre() {
+    if (typeof DB !== 'undefined' && DB.pret) { suivre(); return; }
+    if (Date.now() - t0 < 20000) setTimeout(attendre, 200);
+  })();
+  try { SB && SB.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT') arreter(); else setTimeout(suivre, 800); }); } catch (e) {}
+  addEventListener('hashchange', () => setTimeout(suivre, 50));
+})();

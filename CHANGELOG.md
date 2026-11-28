@@ -1,5 +1,11 @@
 # DEUKSIL — Historique des modifications
 
+## 28 novembre 2026 (4) — Une annonce publiée fait sonner les tableaux de bord
+
+- La base prévient elle-même à la publication (migration `20261128000200_notifier_publication.sql`, tests 9/9) : l'annonceur, l'agent qui l'a saisie et les administrateurs ; une annonce d'agent envoyée en validation prévient l'agence. Avant, le navigateur de l'annonceur tentait d'écrire dans les notifications des autres, ce que la base refuse : personne n'était prévenu.
+- Temps réel : chaque nouvelle notification arrive tout de suite et fait sonner le carillon, sans attendre la minute de rafraîchissement. Le son est préparé dès le premier clic (règle des navigateurs).
+- Membres d'équipe (agents, gestionnaires) : la cloche, sa pastille et le carillon comptent leurs propres notifications.
+
 ## 28 novembre 2026 (3) — Après « Publier » : direction l'annonce publiée
 
 - Une annonce publiée mène directement à sa page publique, telle que les visiteurs la voient, avec un bandeau « Votre annonce est en ligne » : Partager · Gérer ce bien (propriétaire, agence, sur ordinateur et téléphone). Une annonce d'agent en attente de validation garde l'ancien parcours.

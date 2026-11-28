@@ -22,14 +22,16 @@ function playNotifySound() {
   } catch (e) { /* Web Audio indisponible dans ce navigateur : on ignore silencieusement */ }
 }
 let lastUnreadCount = {};
+/* Notification destinée à la personne connectée (un membre d'équipe reçoit les siennes). */
+function notifPourMoi(n, u) { return !!u && (n.userId === u.id || (!!u.member && n.userId === u.member.id)); }
 function checkNotifySound(u) {
   if (!u) return;
-  const count = DB.filterItems(DB.K.notifications, n => n.userId === u.id && !n.read).length;
+  const count = DB.filterItems(DB.K.notifications, n => notifPourMoi(n, u) && !n.read).length;
   if (lastUnreadCount[u.id] !== undefined && count > lastUnreadCount[u.id]) {
     playNotifySound();
     if (window.Notification && Notification.permission === 'granted') {
       try {
-        const latest = DB.filterItems(DB.K.notifications, n => n.userId === u.id).slice(-1)[0];
+        const latest = DB.filterItems(DB.K.notifications, n => notifPourMoi(n, u)).slice(-1)[0];
         new Notification('DEUKSIL', {body: latest ? latest.text : 'Nouvelle notification', silent: true});
       } catch (e) { /* API Notification indisponible dans ce contexte : on ignore */ }
     }

@@ -125,7 +125,7 @@ function saveProperty(form, id, intent) {
 
 /* ---- Notifications ---- */
 function openNotifications(u) {
-  const items = DB.filterItems(DB.K.notifications, n => n.userId === u.id).slice().reverse();
+  const items = DB.filterItems(DB.K.notifications, n => notifPourMoi(n, u)).slice().reverse();
   const canAskPermission = window.Notification && Notification.permission === 'default';
   const permBlocked = window.Notification && Notification.permission === 'denied';
   modal('Notifications', `
@@ -186,7 +186,7 @@ document.addEventListener('click', e => {
       }
       break;
     }
-    case 'read-all': stop(); DB.getData(DB.K.notifications).filter(n => n.userId === u.id).forEach(n => DB.updateItem(DB.K.notifications, n.id, {read: true})); closeModal(); render(); break;
+    case 'read-all': stop(); DB.getData(DB.K.notifications).filter(n => notifPourMoi(n, u) && !n.read).forEach(n => DB.updateItem(DB.K.notifications, n.id, {read: true})); closeModal(); render(); break;
     case 'toggle-fav': stop(); toggleFav(id); break;
     case 'contact': stop(); openContact(id); break;
     case 'call-owner': {

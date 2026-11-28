@@ -13,7 +13,7 @@
   if (!servi || integre || !('serviceWorker' in navigator)) return;
 
   navigator.serviceWorker.register('sw.js').then(reg => {
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg && reg.update().catch(() => {}); });
   }).catch(() => {});
 
   /* Fichiers versionnés (?v=empreinte) : toute modification change index.html, qui suffit

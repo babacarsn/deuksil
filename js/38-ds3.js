@@ -27,7 +27,7 @@ tabBarHtml = function (u, path) {
   const [L, F, R] = cfg, fab = !!F;
   return `<nav class="tabbar" aria-label="Navigation principale">${L.map(item).join('')}${fab ? `<a class="tab-fab" href="${F[0]}"><i>${icon(F[2], 22)}</i><span>${F[1]}</span></a>` : ''}${R.map(item).join('')}</nav>`;
 };
-const mhead = u => { const unread = DB.filterItems(DB.K.notifications, n => n.userId === u.id && !n.read).length;
+const mhead = u => { const unread = DB.filterItems(DB.K.notifications, n => notifPourMoi(n, u) && !n.read).length;
   return `<header class="mhead"><div class="ml"><button class="mb" data-action="open-drawer" aria-label="Menu">${icon('menu', 30)}</button><a class="logo" href="#/"><img src="${LOGO_LIGHT}" alt="" class="mark"><span>EUKSIL</span></a></div>
     <div class="mr"><button class="mb mbell" data-action="notifications" aria-label="Notifications">${icon('bell', 24)}${unread ? `<b>${unread}</b>` : ''}</button>
     <button class="muser" data-action="toggle-upanel" aria-label="Mon compte">${avatarHtml(u, 38)}${icon('chevDown', 18)}</button></div></header>`; };
