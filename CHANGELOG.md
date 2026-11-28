@@ -1,5 +1,10 @@
 # DEUKSIL — Historique des modifications
 
+## 28 novembre 2026 (6) — Toutes les photos à la même taille
+
+- Une photo très haute (portrait pris au téléphone) ou très large poussait son cadre : cartes interminables, pages qui « cassaient ». Chaque cadre de photo garde maintenant sa forme, l'image le remplit sans pouvoir l'agrandir (`css/10-photos-standard.css`) — y compris pour les photos déjà publiées.
+- À l'envoi, toute nouvelle photo est mise au format standard 4:3 (480×360, 960×720, 1 600×1 200) : recadrée au centre si elle en est proche, sinon montrée en entière sur un fond flou tiré d'elle-même (rien n'est coupé d'une photo en portrait).
+
 ## 28 novembre 2026 (5) — Tous les biens dès l'accueil, biens en vedette choisis par l'admin
 
 - Accueil : nouvelle section « Tous les biens » (les plus récents d'abord, 12 par 12 avec « Voir plus »), sous « Biens immobiliers en vedette ».

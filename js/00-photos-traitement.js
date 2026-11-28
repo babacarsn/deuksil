@@ -1,8 +1,13 @@
 /* =============================================================================
    00-photos-traitement.js — traitement d'une photo dans le navigateur, sans
    aucune dépendance : contrôle du vrai format et de l'intégrité, décodage avec
-   l'orientation, variantes s/m/l (grand côté 480 / 960 / 1 600 px, jamais
-   agrandi), WebP si le navigateur sait l'encoder, sinon JPEG.
+   l'orientation, FORMAT STANDARD 4:3 pour toutes les photos (28/11), variantes
+   s/m/l (480×360 / 960×720 / 1 600×1 200, jamais agrandi), WebP si le
+   navigateur sait l'encoder, sinon JPEG.
+   Format standard : une photo presque 4:3 (paysage habituel) est recadrée au
+   centre ; une photo très différente (portrait pris au téléphone, carré,
+   panorama) est montrée en entier, centrée sur un fond flou tiré d'elle-même.
+   Ainsi toutes les photos ont la même taille et aucune ne déborde.
    Utilisé par le formulaire de bien (js/99k-photos.js) et par la démonstration
    (DEMO/) : un seul code, les mêmes résultats.
    ============================================================================= */
@@ -67,6 +72,32 @@ const DEUKSIL_IMAGES = (() => {
     x.drawImage(cur, 0, 0, w, h);
     return c;
   }
+  /* Format standard 4:3 : recadrage au centre si la photo en est proche, sinon photo
+     entière sur fond flou (rien n'est coupé d'une photo en portrait). */
+  const RATIO = 4 / 3;
+  const recadrable = (W, H) => { const r = W / H; return r >= 1.2 && r <= 1.5; };
+  function standard(img, W, H, w, h) {
+    if (recadrable(W, H)) {
+      const r = W / H; let sx = 0, sy = 0, sw = W, sh = H;
+      if (r > RATIO) { sw = Math.round(H * RATIO); sx = Math.round((W - sw) / 2); } else { sh = Math.round(W / RATIO); sy = Math.round((H - sh) / 2); }
+      const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+      tmp.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      return reduire(tmp, w, h);
+    }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    // Fond : la photo elle-même, couvrant le cadre, très réduite puis agrandie (= floue), un peu assombrie.
+    const k = Math.max(w / W, h / H), fw = W * k, fh = H * k;
+    const petit = document.createElement('canvas'); petit.width = 32; petit.height = 24;
+    const px = petit.getContext('2d'); px.imageSmoothingEnabled = true; px.imageSmoothingQuality = 'high';
+    px.drawImage(img, (32 - fw * 32 / w) / 2, (24 - fh * 24 / h) / 2, fw * 32 / w, fh * 24 / h);
+    x.drawImage(petit, 0, 0, w, h);
+    x.fillStyle = 'rgba(12,39,69,.28)'; x.fillRect(0, 0, w, h);
+    // La photo entière, centrée.
+    const e = Math.min(w / W, h / H), cw = Math.round(W * e), ch = Math.round(H * e);
+    x.drawImage(reduire(img, cw, ch), Math.round((w - cw) / 2), Math.round((h - ch) / 2));
+    return c;
+  }
   const versBlob = (c, type, q) => new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('encodage')), type, q));
   let formatSortie = null;   // 'webp' si le navigateur sait l'encoder, sinon 'jpg'
   async function choisirFormat() {
@@ -91,15 +122,17 @@ const DEUKSIL_IMAGES = (() => {
     if (Math.max(W, H) < COTE_MIN) throw new Refus(`Photo trop petite (${W}×${H}) : ${COTE_MIN} pixels au moins.`);
     const ext = await choisirFormat(), type = ext === 'webp' ? 'image/webp' : 'image/jpeg';
     const v = {}, blobs = {}; let prec = null;
+    /* Largeur 4:3 que la photo permet sans être agrandie. */
+    const largeurMax = recadrable(W, H) ? Math.min(W, H * RATIO) : (W / H < RATIO ? H * RATIO : W);
     for (const [k, cote] of VARIANTES) {
-      const r = Math.min(1, cote / Math.max(W, H)), w = Math.round(W * r), h = Math.round(H * r);
+      const w = Math.round(Math.min(cote, largeurMax)), h = Math.round(w / RATIO);
       if (prec && prec.w === w && prec.h === h) { v[k] = {w, h, o: prec.o, fichier: prec.fichier || prec.k}; continue; }   // pas de copie inutile
-      const b = await versBlob(reduire(img, w, h), type, QUALITE[ext][k]);
+      const b = await versBlob(standard(img, W, H, w, h), type, QUALITE[ext][k]);
       blobs[k] = b; v[k] = {w, h, o: b.size}; prec = {...v[k], k};
     }
     if (img.close) img.close();
     return {ext, v, blobs, src: {type: fmt, o: f.size, w: W, h: H}};
   }
 
-  return Object.freeze({VARIANTES, QUALITE, OCTETS_MAX, PIXELS_MAX, COTE_MIN, Refus, formatReel, complet, decoder, reduire, versBlob, choisirFormat, optimiser});
+  return Object.freeze({VARIANTES, QUALITE, OCTETS_MAX, PIXELS_MAX, COTE_MIN, RATIO, Refus, formatReel, complet, decoder, reduire, standard, versBlob, choisirFormat, optimiser});
 })();

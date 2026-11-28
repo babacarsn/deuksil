@@ -1,0 +1,25 @@
+/* =============================================================================
+   10-photos-standard.css — toutes les photos de biens à la même taille (28/11)
+   Une photo très haute (prise en portrait au téléphone) ou très large poussait
+   son cadre : cartes interminables, pages qui « cassent ». Ici chaque cadre de
+   photo garde sa forme quelle que soit l'image : l'image remplit le cadre
+   (recadrée au centre), elle ne peut plus l'agrandir. Vaut aussi pour les
+   photos déjà publiées. Les nouvelles photos sont en plus mises au format
+   standard 4:3 dès l'envoi (js/00-photos-traitement.js).
+   ============================================================================= */
+.hx-ph, .hx-une-ph, .photo, .photo-thumb, .pd-thumb, .ph-vue, .rc-bien-ph,
+.carte-bien .cb-photo, .pc .ph, .recap-ph, .cmp-tete .cmp-ph {
+  position: relative; overflow: hidden; min-height: 0; min-width: 0;
+}
+.hx-ph > img, .hx-ph > picture > img, .hx-une-ph > img, .photo > img, .photo-thumb > img, .pd-thumb > img,
+.ph-vue > img, .rc-bien-ph > img, .carte-bien .cb-photo > img, .pc .ph img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center;
+}
+/* Cadres sans forme imposée jusqu'ici : 4:3, la forme standard des photos. */
+.photo { aspect-ratio: 4 / 3; }
+.carte-bien .cb-photo:not([style*="height"]) { aspect-ratio: 4 / 3; }
+.recap-ph img { aspect-ratio: 4 / 3; width: 100%; height: auto; object-fit: cover; }
+/* Garde-fou général : aucune image du contenu ne dépasse la largeur de son cadre. */
+#app img { max-width: 100%; }
+/* La visionneuse plein écran montre la photo entière (pas recadrée). */
+.ph-visio-img { position: static; object-fit: contain; }
