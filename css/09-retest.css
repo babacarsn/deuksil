@@ -72,7 +72,15 @@
 .adm-filtre select{max-width:280px}
 .btn.ghost.btn-vedette.on,.btn-vedette.on{background:#F2B84B;border-color:#F2B84B;color:#0C2745}
 
-/* Accueil : le bloc des catégories descend sous la barre de recherche (qui déborde
-   de moitié sur la photo) pour laisser un vrai espace entre les deux. */
-.hx-cats { margin-top: 30px; }
-@media (max-width: 760px) { .hx-cats { margin-top: 24px; } }
+/* Accueil : la barre de recherche à cheval sur le bas de la photo (moitié sur la
+   photo, moitié sur le blanc). Le bloc décalé contient aussi Louer / Acheter /
+   Tout : le décalage se calcule donc sur la hauteur de la barre seule
+   (--demi-barre), pas sur tout le bloc. */
+.hx-search, .hx.hx-in-app .hx-search { --demi-barre: 34px; transform: translateY(var(--demi-barre)); animation-name: pillInBarre; }
+@keyframes pillInBarre { from { opacity: 0; transform: translateY(calc(var(--demi-barre) + 22px)); } to { opacity: 1; transform: translateY(var(--demi-barre)); } }
+@media (max-width: 760px) { .hx-search, .hx.hx-in-app .hx-search { --demi-barre: 25px; } }
+@media (prefers-reduced-motion: reduce) { .hx-search, .hx.hx-in-app .hx-search { transform: translateY(var(--demi-barre)) !important; } }
+/* Espace sous la barre avant le bloc des catégories. */
+.hx-main:not(.hx-bas), .hx-main-app { padding-top: 60px; }
+@media (max-width: 760px) { .hx-main:not(.hx-bas), .hx-main-app { padding-top: 43px; } }
+.hx-cats { margin-top: 0; }
