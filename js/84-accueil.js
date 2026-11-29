@@ -293,10 +293,10 @@ document.addEventListener('click', e => {
        les témoignages, la FAQ et le pied de page restent. */
     const t = suite.indexOf('<section class="section"><div class="wrap">\n    <p class="kicker">Ils utilisent DEUKSIL');
     const pied = suite.indexOf('<footer class="site">');
-    if (t > -1 && pied > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${hxFaq()}</section>` + suite.slice(pied);
-    else if (t > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}</section>` + suite.slice(t);
+    if (t > -1 && pied > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${typeof hxPartenaires === "function" ? hxPartenaires() : ""}${hxFaq()}</section>` + suite.slice(pied);
+    else if (t > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${typeof hxPartenaires === "function" ? hxPartenaires() : ""}</section>` + suite.slice(t);
     /* Sans bloc de témoignages (retiré : pas d'avis inventés), les sections se placent avant le pied de page. */
-    else if (pied > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${hxFaq()}</section>` + suite.slice(pied);
+    else if (pied > -1) suite = `<section class="wrap hx-main hx-bas">${hxEtapes()}${hxProfils()}${hxChiffres()}${typeof hxPartenaires === "function" ? hxPartenaires() : ""}${hxFaq()}</section>` + suite.slice(pied);
     suite = suite.replace(/<footer class="site">[\s\S]*?<\/footer>/, piedDePage());
     const tete = html.slice(0, html.indexOf('<section class="hero2"'));
     return tete + hxHero(u, false) + `<section class="wrap hx-main">${hxCats()}${hxVedette(pubs, favIds)}${hxTous(pubs, favIds)}${hxUne(pubs)}${u ? activityHtml(u) : ''}</section>` + suite;
@@ -319,7 +319,7 @@ document.addEventListener('click', e => {
       ['#/client/visits', 'ok', 'calendar', 'Visites à venir', String(aVenir.length), `${pluriel(visits.length, 'demande')} au total`],
       ['#/client/messages', 'info', 'message', 'Messages non lus', String(nonLus), nonLus ? 'Des réponses vous attendent' : 'Vous êtes à jour'],
       ['#/client/alerts', 'gold', 'bell', 'Mes alertes', String(alerts.length), alerts.length ? 'Recherches surveillées' : 'Soyez prévenu des nouveautés']])}</section>`;
-    return shellApp(u, hxHero(u, true) + `<div class="hx-main hx-main-app">${hxCats()}${espace}${hxVedette(pubs, favIds)}${hxTous(pubs, favIds)}${hxUne(pubs)}${activityHtml(u)}</div>`);
+    return shellApp(u, hxHero(u, true) + `<div class="hx-main hx-main-app">${hxCats()}${espace}${hxVedette(pubs, favIds)}${hxTous(pubs, favIds)}${hxUne(pubs)}${activityHtml(u)}${typeof hxPartenaires === "function" ? hxPartenaires() : ""}</div>`);
   };
 })();
 /* Styles : css/02-refonte.css, § « Accueil d'après la maquette ». */
