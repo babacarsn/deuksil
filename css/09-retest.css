@@ -71,3 +71,8 @@
 .adm-filtre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .adm-filtre select{max-width:280px}
 .btn.ghost.btn-vedette.on,.btn-vedette.on{background:#F2B84B;border-color:#F2B84B;color:#0C2745}
+
+/* Accueil : le bloc des catégories descend sous la barre de recherche (qui déborde
+   de moitié sur la photo) pour laisser un vrai espace entre les deux. */
+.hx-cats { margin-top: 30px; }
+@media (max-width: 760px) { .hx-cats { margin-top: 24px; } }
