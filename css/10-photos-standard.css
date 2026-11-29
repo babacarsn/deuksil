@@ -23,3 +23,9 @@
 #app img { max-width: 100%; }
 /* La visionneuse plein écran montre la photo entière (pas recadrée). */
 .ph-visio-img { position: static; object-fit: contain; }
+
+/* Le badge bleu (Terrain, Appartement…) déborde volontairement sous la photo :
+   le cadre ne coupe pas, la photo reste fixée dans son cadre (position absolue). */
+.hx-ph { overflow: visible; }
+.hx-ph > img, .hx-ph > picture > img { border-radius: inherit; }
+.hx-chip { z-index: 2; }
